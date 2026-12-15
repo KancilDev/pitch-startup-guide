@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pitch Deck Template — 3D</title>
+<style>
+  :root {
+    --bg: #05030f;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+    --pink: #f472b6;
+    --ink: #f3f0ff;
+    --dim: #b7b0d6;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+  }
+
+  /* ---------- 3D background ---------- */
+  .bg {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    perspective: 900px;
+    z-index: 0;
+  }
+  .grid {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -40%;
+    height: 140%;
+    background-image:
+      linear-gradient(rgba(139, 92, 246, 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.25) 1px, transparent 1px);
+    background-size: 80px 80px;
+    transform-origin: center top;
+    transform: rotateX(78deg);
+    animation: gridMove 8s linear infinite;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 0 80px; }
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    animation: float 14s ease-in-out infinite alternate;
+  }
+  .orb.a { width: 420px; height: 420px; background: var(--violet); top: -120px; left: -100px; }
+  .orb.b { width: 360px; height: 360px; background: var(--cyan); bottom: -120px; right: -80px; animation-delay: -5s; }
+  .orb.c { width: 300px; height: 300px; background: var(--pink); top: 40%; left: 55%; animation-delay: -9s; opacity: 0.35; }
+  @keyframes float {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(60px, 50px, 0) scale(1.2); }
+  }
+  canvas.sparks {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ---------- top bar ---------- */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    pointer-events: none;
+  }
+  .brand {
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .counter {
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 4px 12px;
+    border: 1px solid rgba(139, 92, 246, 0.6);
+    border-radius: 999px;
+    background: rgba(10, 6, 30, 0.55);
+    backdrop-filter: blur(8px);
+  }
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    z-index: 30;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+    box-shadow: 0 0 14px var(--violet);
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ---------- deck ---------- */
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1800px;
+    padding: 70px 24px 90px;
+  }
+  .deck {
+    position: relative;
+    width: min(1040px, 100%);
+    height: min(640px, 100%);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease-out;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 34px 26px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(28, 18, 64, 0.86), rgba(11, 8, 32, 0.9));
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 60px rgba(139, 92, 246, 0.18);
+    backdrop-filter: blur(14px);
+    transform-style: preserve-3d;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 0, -700px) rotateY(70deg) rotateX(8deg) scale(0.8);
+    transition:
+      transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.55s ease;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
+  }
+  .slide.leaving {
+    opacity: 0;
+    transform: translate3d(0, 0, -700px) rotateY(-70deg) rotateX(-8deg) scale(0.8);
+  }
+  .slide::before {
+    content: attr(data-num);
+    position: absolute;
+    right: 18px;
+    bottom: -40px;
+    font-size: 12rem;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(139, 92, 246, 0.12);
+    pointer-events: none;
+  }
+  .slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.06) 48%, transparent 60%);
+    background-size: 250% 100%;
+    animation: shine 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shine {
+    0%, 100% { background-position: 140% 0; }
+    50% { background-position: -40% 0; }
+  }
+
+  .slide h2 {
+    margin: 0 0 16px;
+    font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #fff 10%, var(--cyan) 55%, var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--violet) transparent;
+  }
+  .content::-webkit-scrollbar { width: 6px; }
+  .content::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 8px; }
+
+  .slide h3 { margin: 0 0 8px; font-size: 1.02rem; color: #fff; }
+  .slide ul { margin: 0 0 14px; padding-left: 20px; }
+  .slide li { margin-bottom: 7px; font-size: 0.95rem; color: #dcd6f5; }
+  .slide li::marker { color: var(--cyan); }
+
+  .example {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(34, 211, 238, 0.07);
+    border-left: 3px solid var(--cyan);
+    font-size: 0.88rem;
+    color: #c9e9f2;
+    transform: translateZ(24px);
+  }
+  .example > strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    color: var(--cyan);
+  }
+  .example ul { margin: 6px 0 0; }
+  .example p { margin: 4px 0; }
+
+  .tip {
+    margin-top: 12px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.18), rgba(244, 114, 182, 0.1));
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    font-size: 0.9rem;
+    color: #e7e1ff;
+  }
+  .tip strong { color: var(--pink); }
+
+  /* staggered reveal of items inside the active slide */
+  .slide .content > * {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .slide.active .content > * {
+    animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .slide.active .content > *:nth-child(1) { animation-delay: 0.18s; }
+  .slide.active .content > *:nth-child(2) { animation-delay: 0.28s; }
+  .slide.active .content > *:nth-child(3) { animation-delay: 0.38s; }
+  .slide.active .content > *:nth-child(4) { animation-delay: 0.48s; }
+  @keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- controls ---------- */
+  .controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(10, 6, 30, 0.65);
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    backdrop-filter: blur(10px);
+  }
+  .controls button {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 92, 246, 0.6);
+    background: rgba(139, 92, 246, 0.18);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .controls button:hover {
+    background: var(--violet);
+    transform: translateY(-2px) scale(1.08);
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.8);
+  }
+  .dots { display: flex; gap: 7px; }
+  .dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dots span.on {
+    width: 24px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    box-shadow: 0 0 10px var(--violet);
+  }
+
+  .hint {
+    position: fixed;
+    right: 20px;
+    bottom: 30px;
+    z-index: 20;
+    font-size: 0.74rem;
+    color: rgba(220, 214, 245, 0.55);
+    pointer-events: none;
+  }
+
+  @media (max-width: 700px) {
+    .stage { padding: 64px 12px 86px; }
+    .slide { padding: 20px 18px; border-radius: 16px; }
+    .slide::before { font-size: 7rem; bottom: -20px; }
+    .hint { display: none; }
+    .dots span:nth-child(n+7) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="bg" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+</div>
+<canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
+
+<header>
+  <div class="brand">Pitch Deck Template</div>
+  <div class="counter"><span id="cur">01</span> / 10</div>
+</header>
+
+<div class="stage">
+  <div class="deck" id="deck">
+
+    <section class="slide" data-num="01">
+      <h2>Slide 1 — Title</h2>
+      <div class="content">
+        <h3>Please share your business infos:</h3>
+        <ul>
+          <li>Insert your company name and logo</li>
+          <li>Share a short summary of what you do</li>
+          <li>Show a picture of your product/services</li>
+          <li>Insert the presenter name &amp; designation (optional)</li>
+          <li>Insert the date of presentation (optional)</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE</strong>
+          <p><b>LUNCHBOX</b> — The Complete digital operating system for restaurants.</p>
+          <p>“Fast online ordering that lets your brand shine.”</p>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Appear professional, likeable, and credible.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="02">
+      <h2>Slide 2 — The Problem</h2>
+      <div class="content">
+        <h3>Please share the problem that you are solving:</h3>
+        <ul>
+          <li>Who exactly is facing this, define the exact customers suffering from this pain (your beachhead market)</li>
+          <li>What is the specific pain point, show the exact problem the customer is facing</li>
+          <li>Quantified impact, how much does this costs the customer in RM, hours lost, or missed opportunities</li>
+          <li>Why does this need solving urgently now? What happens if they do nothing</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE (Uber)</strong>
+          <ul>
+            <li>Most cabs in 2008 use aging &amp; inefficient technology.</li>
+            <li>Taxi-monopolies reduce the quality of service.</li>
+            <li>No GPS coordination between client/driver.</li>
+          </ul>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Use a real customer scenario to make it painful/visceral.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="03">
+      <h2>Slide 3 — The Solution</h2>
+      <div class="content">
+        <h3>Please share your solutions, show how it is the best way to solve the earlier identified problem:</h3>
+        <ul>
+          <li>What is the value proposition, keep it to 1 clear, punchy sentence</li>
+          <li>Explain how it works, by doing a simple explainer, 3 steps max. Don't overcomplicate the mechanics</li>
+          <li>Emphasize on what is so special and awesome about your product, what makes you different from alternatives</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE (copy.ai)</strong>
+          <p>AI-powered copywriting platform that helps you quickly generate the marketing content you need to grow your business. Features shown: Discover Chat (chat with AI-powered copywriter) and Tailor Chat to your Brand Voice (write content in your brand voice).</p>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Please show your product/services — A product/services seen always beats a paragraph of text.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="04">
+      <h2>Slide 4 — Market Size</h2>
+      <div class="content">
+        <h3>Please share your market size numbers:</h3>
+        <ul>
+          <li>What is your Total Addressable Market (TAM), which is the entire market opportunity</li>
+          <li>What is your Serviceable Addressable Market (SAM), which is the market segment you can actually reach</li>
+          <li>What is your Serviceable Obtainable Market (SOM), which is the market that you can realistically capture in a specific timeline duration.</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE</strong>
+          <ul>
+            <li><b>2 Billion+</b> — Trips Booked (Worldwide), Total Available Market</li>
+            <li><b>560M</b> — Budget &amp; Online, Serviceable Available Market</li>
+            <li><b>84M</b> — Trips w/ Airbnb, Share of Market</li>
+          </ul>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Use real numbers, backed with sources. Never make up/use phantom numbers.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="05">
+      <h2>Slide 5 — Business Model</h2>
+      <div class="content">
+        <h3>Please share how your business will make money:</h3>
+        <ul>
+          <li>What is your revenue model, how do you charge (e.g., subscriptions, transaction fees, freemium)</li>
+          <li>What is your pricing structure, your business model (e.g., per user, per month, enterprise, custom).</li>
+          <li>What is your unit economics, show your product/services pricings, the gross profit, ARPU, CAC, and LTV (if available).</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE</strong>
+          <p>We take a 10% commission on each transaction.</p>
+          <ul>
+            <li><b>$84 Million</b> Dollars — Trips with AirBnB, 15% of Available Market</li>
+            <li><b>$25</b> Dollars — Average Fee, $100/night for 3 nights</li>
+          </ul>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Keep it simple. Investors want to see a clear, repeatable revenue engine, with a clear unit economics defined.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="06">
+      <h2>Slide 6 — Go-To-Market</h2>
+      <div class="content">
+        <h3>Please share your Go-To-Market Playbook, in particular:</h3>
+        <ul>
+          <li>Share how you plan to win your go-to-market, define briefly your GTM Beachhead market plan (e.g., hook, bridge, nurture and closing hybrid loop), then plan to expand to adjacent &amp; other market segments upon winning the beachhead market segment.</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE</strong>
+          <p>We've built solid growth engines — 3 go to market engines in place:</p>
+          <ul>
+            <li><b>Inbound Sales</b> — Growing fast and structured in 2019</li>
+            <li><b>Outbound Sales</b> — Focused on larger deals</li>
+            <li><b>Inbound Marketing</b> — Proven and scalable growth engine</li>
+            <li>Footer: The phone system for modern business — Aircall</li>
+          </ul>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Investors don't want to hear "we will use social media." They want a repeatable, scalable engine targeting a specific beachhead, then go all out to win them.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="07">
+      <h2>Slide 7 — Traction</h2>
+      <div class="content">
+        <h3>Please share your current traction, to show you are a do-er, instead of just a planner:</h3>
+        <ul>
+          <li>Share your GTM Beachhead metrics that matter, quantified in numbers and RM (Active Paying Customers numbers, MRR, etc.).</li>
+          <li>Share your other significant facts &amp; numbers, can put at the side of the graph (Minister announced your product, strong institutional customer adopted your product, etc.)</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE</strong>
+          <ul>
+            <li><b>$850,000</b> — Gross revenue in 2022, with a growth chart</li>
+            <li><b>140,000</b> — Total number of paying customers</li>
+            <li>Other numbers: 85, 13,500, 1,050, $35, $500 (their labels are too small to read in the screenshot)</li>
+          </ul>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Use a growth chart (visual) rather than just listing numbers in a table. Investors want to see the growth trajectory.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="08">
+      <h2>Slide 8 — Competition</h2>
+      <div class="content">
+        <h3>Please share your competition and why you are uniquely positioned to win:</h3>
+        <ul>
+          <li>Share who are your top competitors, who are they (Never say "we have no competition", that means there are no demand for your product)</li>
+          <li>Share what is the criteria's/features that your solutions is doing better/winning against your competitors</li>
+          <li>Share why you think you will win (e.g., exclusive partnerships, proprietary tech)</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE</strong>
+          <p>A 2×2 matrix: Great Design (top) vs. Bad Design (bottom), and Manual / Time demanding (left) vs. Automatic / Fast results (right). Competitor logos sit on the left. Your business sits in the top right.</p>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Use 2×2 matrix (Magic Quadrant) to map features vs. competitors. Place your business in the Top Right position.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="09">
+      <h2>Slide 9 — Team</h2>
+      <div class="content">
+        <h3>Please share your A-Team, the group of people who will stop at nothing to ensure your business will win:</h3>
+        <ul>
+          <li>Show the founders &amp; key team members, with their Professional photos, names, and titles.</li>
+          <li>Show their relevant experience, with logos of past companies, a 1-line highlight, etc.</li>
+          <li>Share if you have a notable advisors, chairman, etc. (optional)</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE — FOUNDING TEAM</strong>
+          <ul>
+            <li><b>Wybo Wijnbergen</b>, CEO / Co-Founder — WeWork. Managing Director from 15–20 @WeWork: scaled 1 to 50 locations (5M sq ft) in West &amp; Northern Europe, Berlin HQ, 275 staff. Managing Director @ Merlin Entertainments Ltd: scaled from 30 to 115 attractions (Amsterdam, Germany, Bangkok). 2 scaleups, 1 IPO.</li>
+            <li><b>Wilco Wijnbergen</b>, CTO / Co-Founder — Otherside. Technical co-founder of the #1 fitness management software in The Netherlands, with clients such as ING, AS Watson and National Police. One of the first SaaS companies in The Netherlands, 100 employees. 4 startups, 2 scaleups. Founder Institute Graduate 2020.</li>
+            <li><b>Elad Hao</b> (last name is blurry), COO / Co-Founder — Mindspace. Former Director of Real Estate at Mindspace. Managed 15 transactions out of Mindspace's 31 locations. Managed one of the largest Management (Partnership) Agreements in Europe's flexible workspace industry. Co-managed the acquisition of a Dutch flexible workspace provider.</li>
+          </ul>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Investors invest in people first at the early stage. Highlight founder/team credentials, specialization and market fit.</div>
+      </div>
+    </section>
+
+    <section class="slide" data-num="10">
+      <h2>Slide 10 — Call-to-Action (CTA)</h2>
+      <div class="content">
+        <h3>Please share your ask from the investors, what will you use the money for:</h3>
+        <ul>
+          <li>State the funding amount and equity offered. Please be specific in your asks (e.g., "We are seeking investment of RM500K in exchange of 20% equity")</li>
+          <li>Show the use of funds, by providing a simple breakdown (e.g., 60% Sales &amp; Marketing, 30% Product, 10% Ops)</li>
+          <li>Explain your targeted milestones, what you want to achieve with the funds. (e.g., "We'll use this money to do everything to reach RM50K MRR by Month 12")</li>
+        </ul>
+        <div class="example">
+          <strong>VISUAL EXAMPLE — FINANCIAL</strong>
+          <p><b>$500K Angel Round</b> — Initial investment opportunity.</p>
+          <p>We are looking for 12 months' financing to reach 80,000 transactions on AirBed&amp;Breakfast. That translates into $2M Revenue over 12 months.</p>
+          <p>Donut chart of fund use: Use A — 30%, Use B — 40%, Use C — 30%.</p>
+        </div>
+        <div class="tip"><strong>Pro Tips:</strong> Don't just ask for money. Sell the milestone they are funding. Show you're asking for money to grow from milestone 1 to milestone 2. Be specific and relentless.</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="controls">
+  <button id="prev" aria-label="Previous slide">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" aria-label="Next slide">&#8594;</button>
+</div>
+
+<div class="hint">Use ← → arrows, swipe, or click the dots</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsBox = document.getElementById('dots');
+  var curEl = document.getElementById('cur');
+  var progress = document.getElementById('progress');
+  var deck = document.getElementById('deck');
+  var index = 0;
+  var busy = false;
+
+  slides.forEach(function (_, i) {
+    var d = document.createElement('span');
+    d.addEventListener('click', function () { go(i); });
+    dotsBox.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function go(next) {
+    if (busy) return;
+    next = Math.max(0, Math.min(slides.length - 1, next));
+    if (next === index) return;
+    busy = true;
+    var dir = next > index ? 1 : -1;
+    var old = slides[index];
+    var el = slides[next];
+
+    old.classList.remove('active');
+    old.classList.add('leaving');
+    old.style.transform =
+      'translate3d(0,0,-700px) rotateY(' + (-70 * dir) + 'deg) rotateX(' + (-8 * dir) + 'deg) scale(.8)';
+
+    el.classList.remove('leaving');
+    // set start pose on the opposite side, then flip in on next frame
+    el.style.transition = 'none';
+    el.style.transform =
+      'translate3d(0,0,-700px) rotateY(' + (70 * dir) + 'deg) rotateX(' + (8 * dir) + 'deg) scale(.8)';
+    void el.offsetWidth;
+    el.style.transition = '';
+    el.style.transform = '';
+    el.classList.add('active');
+
+    index = next;
+    update();
+    setTimeout(function () {
+      old.classList.remove('leaving');
+      old.style.transform = '';
+      busy = false;
+    }, 700);
+  }
+
+  function update() {
+    curEl.textContent = pad(index + 1);
+    progress.style.width = ((index + 1) / slides.length * 100) + '%';
+    dots.forEach(function (d, i) { d.classList.toggle('on', i === index); });
+  }
+
+  document.getElementById('prev').addEventListener('click', function () { go(index - 1); });
+  document.getElementById('next').addEventListener('click', function () { go(index + 1); });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(index + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(index - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+  });
+
+  var startX = null;
+  window.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
+    startX = null;
+  }, { passive: true });
+
+  // mouse tilt on the active card
+  window.addEventListener('mousemove', function (e) {
+    if (window.innerWidth < 700) return;
+    var x = (e.clientX / window.innerWidth - 0.5) * 2;
+    var y = (e.clientY / window.innerHeight - 0.5) * 2;
+    deck.style.transform = 'rotateY(' + (x * 5) + 'deg) rotateX(' + (-y * 4) + 'deg)';
+  });
+
+  // spark particles in the background
+  var cv = document.getElementById('sparks');
+  var ctx = cv.getContext('2d');
+  var parts = [];
+  function resize() {
+    cv.width = window.innerWidth;
+    cv.height = window.innerHeight;
+  }
+  function initParts() {
+    parts = [];
+    var n = 70;
+    for (var i = 0; i < n; i++) {
+      parts.push({
+        x: Math.random() * cv.width,
+        y: Math.random() * cv.height,
+        z: Math.random() * 1.2 + 0.3,
+        s: Math.random() * 2 + 0.5,
+        c: Math.random() < 0.5 ? '139,92,246' : (Math.random() < 0.5 ? '34,211,238' : '244,114,182')
+      });
+    }
+  }
+  function loop() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.y -= 0.25 * p.z;
+      p.x += Math.sin(p.y * 0.01 + i) * 0.3;
+      if (p.y < -10) { p.y = cv.height + 10; p.x = Math.random() * cv.width; }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.s * p.z, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.c + ',0.7)';
+      ctx.shadowColor = 'rgba(' + p.c + ',0.9)';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('resize', function () { resize(); initParts(); });
+  resize();
+  initParts();
+  loop();
+
+  // start
+  slides[0].classList.add('active');
+  update();
+})();
+</script>
+</body>
+</html>
